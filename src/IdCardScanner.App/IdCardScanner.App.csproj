@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>IdCardScanner.App</RootNamespace>
+    <AssemblyName>Scanify</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\scanify.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>1.0.0</Version>
+    <Product>Scanify</Product>
+    <AssemblyTitle>Scanify</AssemblyTitle>
+    <Description>Scanify - ID card scanning, pairing and A4 print imposition</Description>
+    <Company>Scanify</Company>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The WebView2 package also ships a WPF control we do not use; its WindowsBase 5.0
+         reference conflicts with the .NET WindowsBase facade. We only use the WinForms
+         control, so the conflict is benign and hidden from build output. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IdCardScanner.Core\IdCardScanner.Core.csproj" />
+    <ProjectReference Include="..\IdCardScanner.Infrastructure\IdCardScanner.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- App icon: embedded in the EXE as the Win32 icon resource (Explorer, taskbar, shortcuts). -->
+    <Content Include="Assets\scanify.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The trusted frontend is copied next to the executable and served only through the
+         https://scanify.local virtual host mapping. -->
+    <Content Include="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

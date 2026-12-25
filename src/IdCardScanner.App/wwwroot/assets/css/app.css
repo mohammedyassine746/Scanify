@@ -1,0 +1,59 @@
+/* ============================================================
+   DESKTOP ADDITIONS
+   ------------------------------------------------------------
+   Rules specific to the real desktop UI on top of the shared
+   tokens/base/components/pages stylesheets:
+     - real card crops rendered as <img> inside .card-rot
+     - scanner availability notice on the Scan page
+     - export result bar on the Copies & print page
+     - settings inline fields
+   ============================================================ */
+
+/* ---------- real card images ---------- */
+/* cardArt() puts a real crop (or its JPEG thumbnail) inside the existing ID-1
+   frame .card-rot > .card-rot-inner. Rotation still uses the inline transform. */
+.card-rot-inner img.card-img{width:100%;display:block;aspect-ratio:85.6/53.98;object-fit:cover;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(31,26,20,.10);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.a4 .card-rot-inner img.card-img{border-radius:3px;box-shadow:none}
+.inspect-art .card-rot-inner img.card-img{border-radius:8px}
+.thumb-art .card-rot-inner img.card-img{box-shadow:0 1px 3px rgba(31,26,20,.14)}
+.demo-tag-inline{display:inline-flex;align-items:center;gap:3px;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink);background:var(--acc-5);border:1px solid var(--acc-3);border-radius:4px;padding:0 4px;line-height:1.5;vertical-align:middle}
+
+/* ---------- topbar scanner pill states ---------- */
+.status-pill.ok{background:var(--g5);border-color:var(--g3);color:var(--g-ink)}
+.status-pill.ok i{background:var(--g1)}
+.status-pill.warn{background:var(--y5);border-color:var(--y1);color:var(--y-ink)}
+.status-pill.warn i{background:var(--y1)}
+.status-pill.synthetic{background:var(--acc-5);border-color:var(--acc-3);color:var(--acc-ink)}
+.status-pill.synthetic i{background:var(--acc)}
+
+/* ---------- scanner availability notice (Scan page) ---------- */
+.scanner-notice{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);background:var(--surface-2);border-radius:11px;color:var(--ink2);font-size:11px;line-height:1.5}
+.scanner-notice[hidden]{display:none!important}
+.scanner-notice .sn-ico{width:28px;height:28px;border-radius:8px;background:var(--surface);color:var(--acc);display:grid;place-items:center;font-size:12px;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.scanner-notice b{display:block;color:var(--ink);font-size:11.5px}
+.scanner-notice span.sn-text{display:block;color:var(--ink2);font-size:10.5px;margin-top:1px}
+.scanner-notice.warn{border-color:var(--y1);background:var(--y5)}
+.scanner-notice.warn .sn-ico{color:var(--y-ink)}
+.scanner-notice.ok{border-color:var(--g3);background:var(--g5)}
+.scanner-notice.ok .sn-ico{color:var(--g-ink)}
+.scanner-notice .sn-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.scanner-notice .sn-body{flex:1;min-width:0}
+
+/* ---------- export result bar ---------- */
+.export-result{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid var(--g3);background:var(--g5);border-radius:11px;font-size:11px;line-height:1.5}
+.export-result[hidden]{display:none!important}
+.export-result .er-ico{width:28px;height:28px;border-radius:8px;background:var(--surface);color:var(--g-ink);display:grid;place-items:center;font-size:12px;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.export-result b{display:block;color:var(--ink);font-size:11.5px;word-break:break-all}
+.export-result span.er-path{display:block;color:var(--ink2);font-size:10px;font-family:var(--mono);word-break:break-all;margin-top:2px}
+.export-result .er-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+
+/* ---------- settings helpers ---------- */
+.inline-field{display:flex;gap:7px;align-items:center}
+.inline-field .field{flex:1;min-width:0}
+.readonly-mono{font-family:var(--mono);font-size:10.5px;word-break:break-all;color:var(--ink2);background:var(--surface-2)}
+.field[readonly]{cursor:default}
+#scanner-settings-note{margin-top:6px}
+
+/* progress emphasis while scanning */
+.scanner-bed.scanning .bed-label{color:var(--acc-ink)}
+#scan-message.is-live{color:var(--acc-ink);font-weight:700}

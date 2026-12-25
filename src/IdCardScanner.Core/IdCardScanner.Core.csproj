@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>IdCardScanner.Core</RootNamespace>
+    <AssemblyName>IdCardScanner.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

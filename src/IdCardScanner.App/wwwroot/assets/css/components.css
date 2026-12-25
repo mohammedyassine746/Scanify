@@ -1,0 +1,131 @@
+/* ============ TYPE / HEADERS ============ */
+/* Page header pattern: .headrow = title block (.eyebrow + h2 + .subtext) on the
+   left and .head-actions buttons on the right. .section-title heads each .card.
+   .note = small helper text, .muted = secondary inline text, .divider = rule. */
+.headrow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-ink);margin-bottom:5px}
+.eyebrow::before{content:"";width:12px;height:2px;border-radius:2px;background:var(--acc)}
+h2{font-size:22px;line-height:1.15;letter-spacing:-.035em;margin:0 0 5px;font-weight:800}
+.subtext{color:var(--ink2);margin:0;font-size:12px;max-width:72ch;line-height:1.5}
+.head-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.section-title h3{font-size:12.5px;margin:0;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.section-title h3 i{color:var(--ink3);font-size:11px}
+.muted{color:var(--ink3);font-size:11px}
+.note{font-size:10.5px;color:var(--ink3);line-height:1.55;margin:9px 0 0}
+.divider{height:1px;background:var(--line);margin:13px 0}
+/* ============ BUTTONS ============ */
+/* Buttons: plain .btn is the primary filled action (uses --acc-fill so white
+   text stays readable in both themes). Variants: .secondary (soft blue tint),
+   .outline (neutral bordered), .green (approve / confirm), .danger (destructive),
+   .ghost (low emphasis). Sizes: .sm, .lg, .block (full width). Icons are <i>. */
+.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--acc-fill);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 1px 2px rgba(30,64,175,.22),inset 0 1px 0 rgba(255,255,255,.16);transition:background .15s,box-shadow .15s,transform .12s,opacity .15s;white-space:nowrap;text-decoration:none;line-height:1.2}
+.btn:hover{background:var(--acc-fill-h);box-shadow:0 4px 12px var(--acc-glow)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.btn i{font-size:10.5px}
+.btn.secondary{background:var(--acc-5);color:var(--acc-ink);box-shadow:none;border:1px solid var(--acc-4)}
+.btn.secondary:hover{background:var(--acc-4)}
+.btn.outline{background:var(--surface);color:var(--ink2);border:1px solid var(--line);box-shadow:none}
+.btn.outline:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-strong)}
+.btn.green{background:var(--g1);box-shadow:0 1px 2px rgba(22,107,61,.22)}
+.btn.green:hover{background:#198A4B}
+.btn.danger{background:var(--r1);box-shadow:0 1px 2px rgba(166,41,56,.2)}
+.btn.danger:hover{background:#C43F4F}
+.btn.sm{padding:6px 9px;font-size:10.5px;border-radius:7px;gap:5px}
+.btn.sm i{font-size:9.5px}
+.btn.lg{padding:11px 16px;font-size:12.5px;border-radius:9px}
+.btn.block{width:100%}
+.btn.ghost{background:transparent;color:var(--ink2);box-shadow:none;padding:7px 9px}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+/* ============ CARDS / GRID ============ */
+/* .card is the base surface for every panel. .grid adds a 14px gap; the page
+   layout classes (scan-layout, pair-layout, copies-layout, print-layout,
+   settings-grid) define the columns. */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-xs);padding:16px;min-width:0}
+.grid{display:grid;gap:14px}
+.two{grid-template-columns:1.25fr .75fr}
+/* ============ TAGS ============ */
+/* Small pill labels. No modifier = green / success; .warn amber, .info blue,
+   .danger red, .neutral grey. Always include an icon or text with the colour. */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:99px;background:var(--g5);color:var(--g-ink);white-space:nowrap;line-height:1.35}
+.tag.warn{background:var(--y5);color:var(--y-ink)}
+.tag.info{background:var(--acc-5);color:var(--acc-ink)}
+.tag.danger{background:var(--r5);color:var(--r-ink)}
+.tag.neutral{background:var(--bg2);color:var(--ink3)}
+.tag i{font-size:8px}
+/* ============ FORMS ============ */
+/* Inputs and selects use .field; select.field swaps in a custom SVG chevron.
+   .info-row is the icon + bold title + description callout used in the Scan
+   setup, Print settings and Settings cards (.green swaps the icon to success). */
+label{font-size:11px;font-weight:700;display:block;margin:12px 0 5px;color:var(--ink2)}
+label:first-child{margin-top:0}
+.field{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);outline:none;font-size:12px;transition:border-color .15s,box-shadow .15s}
+.field:hover{border-color:var(--line-strong)}
+.field:focus{border-color:var(--acc);box-shadow:var(--ring)}
+.field[readonly]{background:var(--surface-2);color:var(--ink2)}
+.field.sm{padding:6px 8px;font-size:11px}
+select.field{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23857D73' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px;padding-right:30px;cursor:pointer}
+select.field.sm{padding-right:26px}
+select.field:disabled{opacity:.55;cursor:not-allowed}
+.info-row{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);margin-top:7px}
+.info-row .state-icon{width:28px;height:28px;border-radius:8px;background:var(--acc-5);color:var(--acc);display:grid;place-items:center;font-size:11px;flex-shrink:0}
+.info-row b{font-size:11px;display:block;line-height:1.35}
+.info-row span{font-size:10px;color:var(--ink3);line-height:1.45;display:block;margin-top:1px}
+.info-row.green .state-icon{background:var(--g5);color:var(--g-ink)}
+/* ============ STEPPER ============ */
+/* 5-step workflow strip rendered by renderSteppers() into every [data-stepper].
+   States: .upcoming (default), .done (green check), .current (blue number).
+   Connector lines (.step-line) get .done when the step before them is complete. */
+.stepper{display:flex;align-items:flex-start;list-style:none;margin:10px 0 16px;padding:0;overflow-x:auto;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.stepper .step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;min-width:54px}
+.step-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);color:var(--ink3);font-size:10px;font-weight:800;border:1px solid var(--line);transition:background .2s,color .2s,box-shadow .2s,border-color .2s;flex-shrink:0}
+.step-label{font-size:9.5px;font-weight:700;color:var(--ink3);line-height:1.2;text-align:center;white-space:nowrap;transition:color .2s}
+.step.done .step-icon{background:var(--g5);border-color:var(--g3);color:var(--g-ink)}
+.step.done .step-label{color:var(--g-ink)}
+.step.current .step-icon{background:var(--acc-fill);border-color:var(--acc-fill);color:#fff;box-shadow:0 0 0 3px var(--acc-5)}
+.step.current .step-label{color:var(--ink);font-weight:800}
+.step-line{flex:1;height:2px;background:var(--line);margin:12px 6px 0;border-radius:2px;min-width:12px;transition:background .2s}
+.step-line.done{background:var(--g3)}
+/* ============ EMPTY / TOAST / MODAL ============ */
+/* .empty = placeholder inside lists/cards; #toast = single transient message
+   (toast() in JS); dialog.modal = native <dialog> used by Help and Confirm. */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:30px 16px;color:var(--ink3);border:1.5px dashed var(--line-strong);border-radius:12px;background:var(--surface-2);grid-column:1/-1}
+.empty .empty-ico{width:40px;height:40px;border-radius:11px;background:var(--acc-5);color:var(--acc);display:grid;place-items:center;font-size:15px;margin-bottom:2px}
+.empty b{font-size:12px;color:var(--ink2)}
+.empty p{margin:0;font-size:11px;max-width:40ch;line-height:1.5}
+.empty .btn{margin-top:7px}
+.empty.small{padding:18px 12px}
+.toast{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:11px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:11.5px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,430px);line-height:1.4}
+.toast.show{opacity:1;transform:none}
+.toast .toast-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--g5);color:var(--g-ink);font-size:9px;flex-shrink:0}
+.toast.warn .toast-ico{background:var(--y5);color:var(--y-ink)}
+.toast.error .toast-ico{background:var(--r5);color:var(--r-ink)}
+.toast.info .toast-ico{background:var(--acc-5);color:var(--acc)}
+dialog.modal{border:0;padding:0;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg);max-width:min(94vw,470px);width:100%;margin:auto}
+dialog.modal.wide{max-width:min(94vw,530px)}
+dialog.modal::backdrop{background:rgba(18,14,10,.55);backdrop-filter:blur(4px)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 0}
+.modal-head h3{margin:0;font-size:16px;letter-spacing:-.025em;font-weight:800}
+.modal-head p{margin:3px 0 0;font-size:11px;color:var(--ink3);line-height:1.5}
+.modal-body{padding:13px 18px 16px;font-size:12px;color:var(--ink2)}
+.modal-foot{display:flex;justify-content:flex-end;gap:7px;padding:0 18px 18px;flex-wrap:wrap}
+.help-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.help-steps li{display:flex;gap:9px;align-items:flex-start}
+.help-steps .hs-num{width:22px;height:22px;border-radius:6px;background:var(--acc-5);color:var(--acc-ink);display:grid;place-items:center;font-size:10px;font-weight:800;flex-shrink:0}
+.help-steps b{display:block;font-size:11.5px;color:var(--ink)}
+.help-steps span{font-size:10.5px;color:var(--ink3);line-height:1.45}
+.scrim{position:fixed;inset:0;background:rgba(18,14,10,.45);backdrop-filter:blur(2px);z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+/* ============ OUTPUT TABS ============ */
+/* Two tabs on the Copies & Print page (Copy quantities | Layout & export).
+   setOutputTab() toggles aria-selected here and .output-pane.active below. */
+.output-tabs{display:flex;gap:4px;padding:4px;background:var(--bg2);border-radius:10px;width:fit-content;max-width:100%;margin-bottom:14px;overflow-x:auto}
+.output-tabs button{border:0;background:transparent;border-radius:7px;padding:7px 12px;font-size:11px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.output-tabs button i{font-size:10px}
+.output-tabs button[aria-selected="true"]{background:var(--surface);color:var(--acc-ink);box-shadow:var(--shadow-xs)}
+.output-tabs .ot-num{width:17px;height:17px;border-radius:50%;background:var(--bg2);color:var(--ink3);font-size:9px;font-weight:800;display:grid;place-items:center}
+.output-tabs button[aria-selected="true"] .ot-num{background:var(--acc-5);color:var(--acc-ink)}
+.output-pane{display:none}
+.output-pane.active{display:block;animation:fadeUp .2s ease both}

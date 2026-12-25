@@ -1,0 +1,51 @@
+﻿/* ============ TOKENS ============ */
+/* Every colour, radius and shadow in the UI comes from these custom properties.
+   Palette families:
+     --acc*  brand blue  (actions, focus, selection, informational highlights)
+     --g*    green       (success, approved / locked)
+     --y*    amber       (warnings, needs review / check crop)
+     --r*    red         (danger, delete, excluded)
+   Status is always paired with an icon or a text label, never colour alone.
+   NOTE: --acc is for text / icons / borders. --acc-fill is the solid background
+   behind white text. They are equal in light mode but differ in dark mode so both
+   stay readable (light blue on dark surfaces, deeper blue under white text).
+   --acc-2..4 are tints used for borders, gradients and hover states; --acc-5 is
+   the soft tinted surface; --acc-ink is accent-coloured text on those tints. */
+:root{
+  color-scheme:light;
+  --acc:#2563EB;--acc-h:#1D4ED8;--acc-2:#60A5FA;--acc-3:#93C5FD;--acc-4:#BFDBFE;--acc-5:#EFF6FF;--acc-ink:#1E40AF;
+  --acc-fill:#2563EB;--acc-fill-h:#1D4ED8;--brand-1:#3B82F6;--brand-2:#1D4ED8;--acc-glow:rgba(37,99,235,.30);--acc-wash:rgba(37,99,235,.06);
+  --g1:#1E9E57;--g2:#57C38A;--g3:#9AD9B7;--g4:#CDEBDD;--g5:#EAF6EF;--g-ink:#166B3D;
+  --y1:#C98A12;--y5:#FFF6E4;--y-ink:#7A5300;
+  --r1:#D8495A;--r5:#FDECEF;--r-ink:#A62938;
+  --ink:#1E1B18;--ink2:#57514A;--ink3:#857D73;
+  --line:#E7E2DA;--line-strong:#D6D0C6;
+  --bg:#F3F1ED;--bg2:#EAE7E1;--surface:#FFFFFF;--surface-2:#FAF9F7;
+  --shadow-xs:0 1px 2px rgba(31,26,20,.05);
+  --shadow-sm:0 1px 2px rgba(31,26,20,.04),0 3px 8px rgba(31,26,20,.05);
+  --shadow-md:0 2px 4px rgba(31,26,20,.04),0 10px 24px rgba(31,26,20,.08);
+  --shadow-lg:0 18px 48px rgba(31,26,20,.18);
+  --ring:0 0 0 3px rgba(37,99,235,.24);
+  --r-sm:8px;--r-md:11px;--r-lg:14px;--r-xl:18px;
+  --font:"Plus Jakarta Sans","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sidebar-w:236px;
+}
+/* Dark theme: overrides the same token names. applyTheme() sets data-theme="dark"
+   on the root html element. When adding a token, add it to BOTH blocks. */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --acc:#6BA6FF;--acc-h:#8CBBFF;--acc-2:#4F8DF5;--acc-3:#3A5F9E;--acc-4:#2C4A7C;--acc-5:#15223A;--acc-ink:#A6C8FF;
+  --acc-fill:#2F6FE0;--acc-fill-h:#2861C9;--brand-1:#5B9BFF;--brand-2:#2F6FE0;--acc-glow:rgba(59,130,246,.42);--acc-wash:rgba(107,166,255,.08);
+  --g1:#3BB273;--g2:#2E8F5C;--g3:#2F6B4D;--g4:#274A38;--g5:#17271F;--g-ink:#7FE0AC;
+  --y1:#D7A63F;--y5:#2A2214;--y-ink:#F2C76B;
+  --r1:#E55C6C;--r5:#2E1A1D;--r-ink:#FF9AA7;
+  --ink:#F3EFEA;--ink2:#B7AFA5;--ink3:#8B8379;
+  --line:#2D2925;--line-strong:#403A34;
+  --bg:#12100E;--bg2:#1C1916;--surface:#181512;--surface-2:#1F1C18;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.35);
+  --shadow-md:0 2px 4px rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 56px rgba(0,0,0,.62);
+  --ring:0 0 0 3px rgba(107,166,255,.28);
+}

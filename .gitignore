@@ -1,0 +1,49 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+# IDE folders
+.vs/
+.vscode/
+.idea/
+*.DotSettings.user
+
+# Test / coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Generated archives / binaries (source-only repository; the standalone Scanify.exe is not committed)
+dist/
+*.zip
+*.nupkg
+*.msi
+*.msix
+*.appx
+*.exe
+*.dll
+*.pdb
+
+# Runtime data, logs, exports, databases (must never live in the source tree)
+runtime-data/
+data/
+logs/
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.pdf
+
+# OS noise
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

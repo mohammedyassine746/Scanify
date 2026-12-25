@@ -1,0 +1,72 @@
+﻿/* ============ BASE ============ */
+/* Base reset + accessibility helpers. :focus-visible draws the brand ring;
+   ::selection uses the soft accent tint. Motion is disabled for users who ask
+   for reduced motion. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+img{max-width:100%}
+::selection{background:var(--acc-4);color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ============ SHELL ============ */
+/* App frame: .sidebar (fixed 236px; becomes an off-canvas drawer under 950px,
+   see RESPONSIVE) + .main (sticky .topbar + .content holding the active .page). */
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:40;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+/* App icon: flat Scanify blue tile with white "Sc" (no shadow, no glow). */
+.brandmark{width:34px;height:34px;display:block;flex-shrink:0;object-fit:contain}
+.brandtext{min-width:0}
+.brand b{font-size:14.5px;letter-spacing:-.025em;display:block;line-height:1.2;font-weight:800}
+.brand small{display:block;color:var(--ink3);font-size:10px;margin-top:2px;letter-spacing:.01em}
+.iconbtn.sidebar-close{display:none;margin-left:auto;width:30px;height:30px}
+.navlabel{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--ink3);font-weight:800;padding:14px 10px 5px}
+/* Sidebar navigation buttons. .active = current page (soft accent background,
+   accent text and a 3px bar on the left edge). .navbadge is the small counter
+   updated by updateNavBadges(). */
+.navbtn{position:relative;width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;background:transparent;border-radius:8px;color:var(--ink2);font-weight:600;font-size:12.5px;text-align:left;margin:1px 0;transition:background .15s,color .15s}
+.navbtn i{width:18px;text-align:center;font-size:13px;color:var(--ink3);transition:color .15s}
+.navbtn:hover{background:var(--surface-2);color:var(--ink)}
+.navbtn:hover i{color:var(--ink2)}
+.navbtn.active{background:var(--acc-5);color:var(--acc-ink);font-weight:700}
+.navbtn.active i{color:var(--acc)}
+.navbtn.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.navbtn .navbadge{margin-left:auto;font-size:9px;font-weight:800;background:var(--bg2);color:var(--ink3);border-radius:99px;padding:1px 6px;line-height:1.5}
+.navbtn.active .navbadge{background:var(--surface);color:var(--acc-ink)}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 2px;color:var(--ink3);font-size:10px;line-height:1.5}
+.sidebar-foot b{display:block;color:var(--ink2);font-size:11px;margin-bottom:1px}
+.local-note{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;color:var(--g-ink)}
+.local-note i{font-size:9px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column}
+/* Sticky translucent topbar: menu button (mobile), breadcrumb + page title,
+   job-id chip, scanner status pill, theme cycle button and Help button. */
+.topbar{height:62px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:10px;position:sticky;top:0;z-index:30}
+.topbar-title{min-width:0}
+.crumb{color:var(--ink3);font-size:10px;font-weight:600;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1{font-size:15px;margin:0;font-weight:750;letter-spacing:-.025em;white-space:nowrap;line-height:1.25}
+.spacer{flex:1}
+.job-chip{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:10px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.job-chip i{color:var(--acc);font-size:10px}
+.job-chip span{font-family:var(--mono);letter-spacing:.01em}
+.status-pill{display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink2);padding:6px 10px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap}
+.status-pill i{width:6px;height:6px;background:var(--acc);border-radius:50%;flex-shrink:0}
+.status-pill.scanning{background:var(--acc-5);border-color:var(--acc-3);color:var(--acc-ink)}
+.status-pill.scanning i{background:var(--acc);animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--ink2);display:grid;place-items:center;font-size:12px;transition:background .15s,color .15s,border-color .15s,transform .12s;flex-shrink:0}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink);border-color:var(--line-strong)}
+.iconbtn:active{transform:scale(.96)}
+.iconbtn.sm{width:28px;height:28px;border-radius:7px;font-size:10.5px}
+.mobile-menu{display:none}
+.content{padding:20px 24px 44px;width:100%;max-width:1380px;margin:0 auto}
+/* Screens: every .page is hidden except .page.active, which go(id) toggles. */
+.page{display:none}
+.page.active{display:block;animation:fadeUp .22s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}

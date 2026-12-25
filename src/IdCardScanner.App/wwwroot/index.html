@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  SCANIFY — desktop UI (served from https://scanify.local inside WebView2)
+  ============================================================================
+  Workflow: Scan fronts / backs  ->  Review & pair  ->  Copies  ->  Export A4 PDF.
+  This page is the trusted local frontend of the Scanify desktop app.
+  It has no network dependencies: every stylesheet, font and script is local.
+  All data (jobs, images, settings, PDF export) goes through the narrow .NET
+  bridge in assets/js/app.js -> window.chrome.webview.postMessage.
+
+  FILES
+    assets/css/tokens.css ....... light + dark design tokens
+    assets/css/base.css ......... reset, app frame, sidebar, topbar, pages
+    assets/css/components.css ... type, buttons, cards, tags, forms, stepper, modal, tabs
+    assets/css/pages.css ........ scan, pair, copies & print, jobs, settings, inspect, responsive
+    assets/css/app.css .......... desktop additions (image cards, scanner notice, export bar)
+    assets/js/app.js ............ UI logic wired to the .NET bridge
+    assets/vendor/ .............. Font Awesome + Plus Jakarta Sans + JetBrains Mono (local)
+
+  Keep element ids stable: app.js looks them up with $('id').
+  ============================================================================
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F3F1ED">
+<title>Scanify — Scan, Pair &amp; Print</title>
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+<!-- Sidebar: each .navbtn carries data-page (scan, pair, output, jobs, settings). -->
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+ <div class="brand">
+  <img class="brandmark" src="assets/img/scanify-64.png" alt="" width="34" height="34">
+  <div class="brandtext"><b>Scanify</b><small>Scan · Pair · Print</small></div>
+  <button class="iconbtn sidebar-close" type="button" onclick="closeSidebar()" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+ </div>
+ <div class="navlabel">Workspace</div>
+ <button class="navbtn active" type="button" data-page="scan"><i class="fa-solid fa-expand" aria-hidden="true"></i><span>Scan</span></button>
+ <button class="navbtn" type="button" data-page="pair"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><span>Review &amp; Pair</span><span class="navbadge" id="nav-pair-badge" hidden></span></button>
+ <button class="navbtn" type="button" data-page="output"><i class="fa-solid fa-print" aria-hidden="true"></i><span>Copies &amp; Print</span></button>
+ <div class="navlabel">Library</div>
+ <button class="navbtn" type="button" data-page="jobs"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span>Saved Jobs</span><span class="navbadge" id="nav-jobs-badge" hidden></span></button>
+ <button class="navbtn" type="button" data-page="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></button>
+ <div class="sidebar-foot">
+  <b>Local desktop workspace</b>
+  <span>Scans and jobs stay on this PC.</span>
+  <div class="local-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> No cloud upload</div>
+ </div>
+</aside>
+<div class="scrim" id="scrim" onclick="closeSidebar()"></div>
+<main class="main">
+<header class="topbar">
+ <button class="iconbtn mobile-menu" type="button" onclick="openSidebar()" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+ <div class="topbar-title">
+  <div class="crumb">Workspace / <b id="crumb">Scan</b></div>
+  <h1 id="top-title">Scan</h1>
+ </div>
+ <div class="spacer"></div>
+ <div class="job-chip" title="Current job ID"><i class="fa-solid fa-folder" aria-hidden="true"></i><span id="job-chip-id">ID-000000</span></div>
+ <div class="status-pill" id="scanner-pill"><i aria-hidden="true"></i><span id="scanner-pill-text">Checking scanner…</span></div>
+ <button class="iconbtn" type="button" id="theme-toggle" onclick="cycleTheme()" title="Theme: System" aria-label="Change interface theme"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
+ <button class="iconbtn" type="button" onclick="showHelp()" title="Help (?)" aria-label="Open help"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></button>
+</header>
+<div class="content">
+
+<!-- ================= SCAN ================= -->
+<section class="page active" id="scan" aria-labelledby="scan-title">
+ <div class="headrow">
+  <div>
+   <div class="eyebrow">Step 01 · Capture</div>
+   <h2 id="scan-title">Scan ID cards</h2>
+   <p class="subtext">Scan every front, flip the cards in place without rearranging them, then scan the backs. Every card on the glass is detected, cropped and normalised to ID-1.</p>
+  </div>
+  <div class="head-actions">
+   <button class="btn outline" type="button" id="demo-btn" onclick="loadDemoCards()"><i class="fa-solid fa-flask" aria-hidden="true"></i> Load example</button>
+   <button class="btn outline" type="button" onclick="saveJob()"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Save job</button>
+   <button class="btn outline" type="button" onclick="resetScan()"><i class="fa-solid fa-plus" aria-hidden="true"></i> New job</button>
+  </div>
+ </div>
+ <ol class="stepper" data-stepper aria-label="ID card printing progress"></ol>
+ <div class="scanner-notice" id="scanner-notice" hidden></div>
+ <div class="grid scan-layout">
+  <div class="card">
+   <div class="section-title"><h3><i class="fa-solid fa-expand" aria-hidden="true"></i> Scanner bed</h3><span class="tag neutral" id="scan-badge">Idle</span></div>
+   <div class="scanner-bed" id="scanner-bed">
+    <span class="bed-label">SCANNER GLASS · FULL-BED PREVIEW</span>
+    <div class="scanline" aria-hidden="true"></div>
+    <div class="paper" id="paper" aria-hidden="true"></div>
+    <div class="bed-more" id="bed-more" hidden></div>
+   </div>
+   <div class="stage-track" id="stage-track"></div>
+   <div class="flip-callout" id="flip-callout" hidden>
+    <div class="flip-ico"><i class="fa-solid fa-rotate" aria-hidden="true"></i></div>
+    <div><b>Flip the cards in place — don't shuffle them.</b><span>Keep the same order, spacing and rough grid positions on the glass, then scan the backs.</span></div>
+   </div>
+   <div class="scan-actions">
+    <button class="btn" type="button" id="front-btn" onclick="simulateScan('front')"><i class="fa-solid fa-expand" aria-hidden="true"></i> Scan fronts</button>
+    <button class="btn secondary" type="button" id="back-btn" onclick="simulateScan('back')" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Scan backs</button>
+    <button class="btn danger" type="button" id="stop-btn" onclick="stopScan()" hidden><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop</button>
+    <button class="btn ghost" type="button" onclick="resetScan()" title="Reset this scan and start over"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> Reset</button>
+    <span class="spacer"></span>
+    <button class="btn green" type="button" id="review-btn" onclick="go('pair')" hidden>Review pairs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+   </div>
+   <p class="note" id="scan-message">Place the cards on the glass and scan the fronts. The full bed is scanned repeatedly and stops after the first confirmed empty bed.</p>
+  </div>
+  <div class="card">
+   <div class="section-title"><h3><i class="fa-solid fa-sliders" aria-hidden="true"></i> Job setup</h3></div>
+   <div class="job-id-row"><span class="job-id" id="jobid">ID-000000</span><button class="iconbtn sm" type="button" onclick="copyJobId()" title="Copy job ID" aria-label="Copy job ID"><i class="fa-regular fa-copy" aria-hidden="true"></i></button></div>
+   <p class="muted">A random job ID is generated automatically — no client name needed.</p>
+   <label for="card-count">Expected cards on the glass</label>
+   <div class="count-stepper">
+    <button type="button" onclick="stepCount(-1)" aria-label="Decrease expected card count"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+    <input id="card-count" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Expected number of cards">
+    <button type="button" onclick="stepCount(1)" aria-label="Increase expected card count"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+   </div>
+   <label>Scanning mode</label>
+   <div class="segmented" role="group" aria-label="Scanning mode">
+    <button type="button" data-mode="single" aria-pressed="true" onclick="setMode('single')"><i class="fa-regular fa-id-card" aria-hidden="true"></i> Single card</button>
+    <button type="button" data-mode="batch" aria-pressed="false" onclick="setMode('batch')"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Batch</button>
+   </div>
+   <p class="note" id="mode-note"></p>
+   <div class="divider"></div>
+   <div class="info-row green"><div class="state-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div><b>Stop on first empty bed</b><span>Repeated full-bed passes end after one confirmed empty scan. Manual Stop stays available.</span></div></div>
+   <div class="info-row"><div class="state-icon"><i class="fa-solid fa-crop-simple" aria-hidden="true"></i></div><div><b>Full-bed detection &amp; crop</b><span>Detect every separate card, correct perspective and normalise to ID-1 (1011 × 638 px at 300 DPI).</span></div></div>
+   <div class="info-row"><div class="state-icon"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></div><div><b>Position-based pairing</b><span>Suggested pairs use approximate bed positions only — you approve every pair.</span></div></div>
+   <div class="info-row"><div class="state-icon"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i></div><div><b>Originals kept</b><span>Full-bed scans stay in scans/fronts and scans/backs; crops and thumbnails live in cards/ and thumbs/.</span></div></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <div class="section-title"><h3><i class="fa-solid fa-images" aria-hidden="true"></i> Captured cards</h3><span class="muted" id="capture-count">No scans yet</span></div>
+  <div id="captured">
+   <div class="empty"><div class="empty-ico"><i class="fa-regular fa-image" aria-hidden="true"></i></div><b>Nothing scanned yet</b><p>Detected front and back crops appear here with inspect, rotate and delete controls.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PAIR ================= -->
+<section class="page" id="pair" aria-labelledby="pair-title">
+ <div class="headrow">
+  <div>
+   <div class="eyebrow">Step 02 · Verify</div>
+   <h2 id="pair-title">Review &amp; pair</h2>
+   <p class="subtext">Drag a back onto any front — or pick one in the pair list. Approve each pair to lock it, then continue to quantities.</p>
+  </div>
+  <div class="head-actions">
+   <button class="btn outline" type="button" onclick="loadDemoCards()"><i class="fa-solid fa-flask" aria-hidden="true"></i> Load example</button>
+  </div>
+ </div>
+ <ol class="stepper" data-stepper aria-label="ID card printing progress"></ol>
+ <div class="pair-layout">
+  <div class="card">
+   <div class="section-title"><h3><i class="fa-solid fa-shuffle" aria-hidden="true"></i> Pairing workspace</h3><span class="tag neutral" id="pair-status">Awaiting scans</span></div>
+   <div class="pair-grid">
+    <div class="pair-col">
+     <div class="pair-col-head"><h3><i class="fa-regular fa-id-card" aria-hidden="true"></i> Front scans</h3><span class="muted" id="front-count">0 cards</span></div>
+     <div class="pair-list" id="front-list"></div>
+    </div>
+    <div class="pair-col">
+     <div class="pair-col-head"><h3><i class="fa-solid fa-rotate" aria-hidden="true"></i> Back scans</h3><span class="muted" id="back-count">0 cards</span></div>
+     <div class="pair-list" id="back-list"></div>
+    </div>
+   </div>
+   <div class="hint-row" id="hint-row"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span id="pair-hint"><b>Drag a back onto a front</b> to pair them, tap a back then a front, or use the dropdowns below. Fronts and backs are independent — pairing never moves your scanned cards.</span></div>
+   <div class="divider"></div>
+   <div class="section-title"><h3><i class="fa-solid fa-list-check" aria-hidden="true"></i> Pair review</h3><span class="muted" id="match-count">0 pairs</span></div>
+   <div class="review-list" id="pair-review"></div>
+  </div>
+  <aside class="card preview-card" aria-label="Selected pair preview">
+   <div class="section-title"><h3><i class="fa-solid fa-eye" aria-hidden="true"></i> Pair preview</h3><span class="tag neutral" id="preview-status">No pair</span></div>
+   <div id="pair-preview"></div>
+   <div class="preview-actions" id="preview-actions"></div>
+   <div class="divider"></div>
+   <div id="pair-progress"></div>
+   <button class="btn green block" type="button" id="approve-all-btn" onclick="approveAll()"><i class="fa-solid fa-check" aria-hidden="true"></i> Approve all &amp; continue</button>
+   <p class="note">Approved pairs are locked to prevent accidental edits. Unlock a pair before changing it.</p>
+  </aside>
+ </div>
+</section>
+
+<!-- ================= COPIES & PRINT ================= -->
+<section class="page" id="output" aria-labelledby="output-title">
+ <div class="headrow">
+  <div>
+   <div class="eyebrow">Steps 03–04 · Quantities &amp; output</div>
+   <h2 id="output-title">Copies &amp; print</h2>
+   <p class="subtext">Set an independent copy quantity for every approved pair, then inspect the A4 sheet and export a print-ready PDF. The PDF is written to the folder you choose — nothing is printed automatically.</p>
+  </div>
+  <div class="head-actions">
+   <button class="btn outline" type="button" onclick="go('pair')"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to pairing</button>
+   <button class="btn" type="button" id="output-next-btn" onclick="continueFromQuantities()">Continue to print <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+   <button class="btn" type="button" id="output-export-btn" onclick="exportPdf()" hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Export A4 PDF</button>
+  </div>
+ </div>
+ <ol class="stepper" data-stepper aria-label="ID card printing progress"></ol>
+ <div class="output-tabs" role="tablist" aria-label="Copies and print">
+  <button type="button" role="tab" id="tab-copies" aria-selected="true" aria-controls="pane-copies" onclick="setOutputTab('copies')"><span class="ot-num">1</span> Copy quantities</button>
+  <button type="button" role="tab" id="tab-print" aria-selected="false" aria-controls="pane-print" onclick="setOutputTab('print')"><span class="ot-num">2</span> Layout &amp; export</button>
+ </div>
+ <div class="output-pane active" id="pane-copies" role="tabpanel" aria-labelledby="tab-copies">
+  <div class="grid copies-layout">
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-copy" aria-hidden="true"></i> Copies per card pair</h3><span class="tag info" id="quantity-count">0 approved cards</span></div>
+    <div class="qty-head"><span>Card pair</span><span>Copies</span><span style="text-align:right">Subtotal</span></div>
+    <div id="quantity-list"></div>
+    <p class="note">Each quantity applies to both sides of the pair. Set a quantity to 0 to exclude that card from the output — you’ll be asked to confirm.</p>
+   </div>
+   <div class="card summary-card">
+    <div class="section-title"><h3><i class="fa-solid fa-receipt" aria-hidden="true"></i> Order summary</h3></div>
+    <div class="summary-big" id="total-copies">0</div>
+    <div class="muted" style="font-weight:600">total card copies to print</div>
+    <div class="divider"></div>
+    <div class="summary-row"><span>Approved pairs</span><b id="summary-pairs">0</b></div>
+    <div class="summary-row"><span>Excluded cards (0 copies)</span><b id="summary-excluded">0</b></div>
+    <div class="summary-row"><span>Layout</span><b id="summary-layout">10 per sheet</b></div>
+    <div class="summary-row"><span>Front pages</span><b id="summary-front">0</b></div>
+    <div class="summary-row"><span>Back pages</span><b id="summary-back">0</b></div>
+    <div class="summary-row"><span>A4 sheets · duplex</span><b id="summary-sheets">0</b></div>
+    <div class="divider"></div>
+    <button class="btn block" type="button" onclick="continueFromQuantities()"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Continue to print</button>
+    <p class="note">Front and back pages always contain the same number of copies. Blank positions stay empty on the last sheet.</p>
+   </div>
+  </div>
+ </div>
+ <div class="output-pane" id="pane-print" role="tabpanel" aria-labelledby="tab-print">
+  <div class="grid print-layout">
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Sheet preview</h3><span class="tag info">A4 · Portrait · 210 × 297 mm</span></div>
+    <div class="print-preview">
+     <div class="sheet-wrap"><div class="a4" id="a4preview" role="img" aria-label="A4 sheet preview"></div></div>
+     <div class="pager">
+      <button class="iconbtn" type="button" id="page-prev" onclick="changePrintPage(-1)" aria-label="Previous page"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <span id="page-label" aria-live="polite">Page 1 of 1</span>
+      <button class="iconbtn" type="button" id="page-next" onclick="changePrintPage(1)" aria-label="Next page"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+     </div>
+     <div class="segmented" role="group" aria-label="Preview side">
+      <button type="button" id="front-view-btn" aria-pressed="true" onclick="setPrintSide('front')"><i class="fa-regular fa-id-card" aria-hidden="true"></i> Front page</button>
+      <button type="button" id="back-view-btn" aria-pressed="false" onclick="setPrintSide('back')"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Back page</button>
+     </div>
+    </div>
+    <div class="sheet-measure" id="sheet-measure" aria-label="Sheet measurements"></div>
+    <p class="note" id="print-note"></p>
+   </div>
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-sliders" aria-hidden="true"></i> Print settings</h3></div>
+    <label for="paper-size">Paper size</label>
+    <select class="field" id="paper-size" aria-label="Paper size"><option>A4 — 210 × 297 mm</option></select>
+    <label for="layout-select">Maximum pairs per sheet</label>
+    <select class="field" id="layout-select">
+     <option value="10">10 pairs · 2 × 5 (default)</option>
+     <option value="8">8 pairs · 2 × 4</option>
+     <option value="6">6 pairs · 2 × 3</option>
+     <option value="4">4 pairs · 2 × 2</option>
+     <option value="2">2 pairs · 2 × 1</option>
+    </select>
+    <label>Card size</label>
+    <div class="field" readonly>ID-1 · 85.60 × 53.98 mm</div>
+    <div class="info-row green"><div class="state-icon"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i></div><div><b>Sheet fit</b><span id="sheet-fit-info"></span></div></div>
+    <div class="info-row"><div class="state-icon"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></div><div><b>Duplex alignment</b><span>Back-page positions mirror the front so cards line up after a long-edge flip. Page order: front 1, back 1, front 2, back 2…</span></div></div>
+    <div class="info-row"><div class="state-icon"><i class="fa-solid fa-scissors" aria-hidden="true"></i></div><div><b>Cut guides in gaps only</b><span>Dotted guides sit between cards — never around individual card edges or across artwork.</span></div></div>
+    <button class="btn block" type="button" style="margin-top:12px" id="export-btn-2" onclick="exportPdf()"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Export A4 PDF</button>
+    <p class="note">The PDF is written directly to the file you choose (A4, true ID-1 size). Scanify never sends a job to a printer automatically.</p>
+    <div class="export-result" id="export-result" hidden></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= JOBS ================= -->
+<section class="page" id="jobs" aria-labelledby="jobs-title">
+ <div class="headrow">
+  <div>
+   <div class="eyebrow">Local library</div>
+   <h2 id="jobs-title">Saved jobs</h2>
+   <p class="subtext">Reopen a previous batch to continue where you left off. No client or customer details are stored.</p>
+  </div>
+  <div class="head-actions">
+   <button class="btn outline" type="button" onclick="clearSavedJobs()"><i class="fa-solid fa-trash" aria-hidden="true"></i> Clear library</button>
+   <button class="btn" type="button" onclick="newJobFromLibrary()"><i class="fa-solid fa-plus" aria-hidden="true"></i> New job</button>
+  </div>
+ </div>
+ <div class="card">
+  <div class="jobs-toolbar">
+   <div class="search-box"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="field" id="job-search" type="search" placeholder="Search job ID…" aria-label="Search saved jobs" autocomplete="off"></div>
+   <span class="muted" id="jobs-count">0 saved jobs</span>
+  </div>
+  <div class="table-wrap">
+   <table class="table">
+    <thead><tr><th>Job ID</th><th>Cards</th><th>Pairs</th><th>Status</th><th>Last updated</th><th style="text-align:right">Actions</th></tr></thead>
+    <tbody id="saved-jobs-body"></tbody>
+   </table>
+  </div>
+  <p class="note">Stored on this PC in a local SQLite database with one folder per job (original bed scans, crops, thumbnails and exports). Deleting a job removes its folder too.</p>
+ </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="page" id="settings" aria-labelledby="settings-title">
+ <div class="headrow">
+  <div>
+   <div class="eyebrow">Application preferences</div>
+   <h2 id="settings-title">Settings</h2>
+   <p class="subtext">Scanner, detection, print defaults, storage and appearance. Changes are saved on this PC immediately.</p>
+  </div>
+ </div>
+ <div class="grid settings-grid">
+  <div class="settings-col">
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-camera" aria-hidden="true"></i> Scanner</h3><span class="tag neutral" id="scanner-tag"><i class="fa-solid fa-plug" aria-hidden="true"></i> Not checked</span></div>
+    <label for="scanner-device">Scanner device</label>
+    <div class="inline-field">
+     <select class="field" id="scanner-device" onchange="updateSetting('scannerDevice', this.value)"></select>
+     <button class="btn outline sm" type="button" id="scanner-refresh-btn" onclick="refreshScanner(true)"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Check again</button>
+    </div>
+    <p class="note" id="scanner-settings-note">WIA device discovery runs on this PC only.</p>
+    <label for="scan-res">Scan resolution</label>
+    <select class="field" id="scan-res" onchange="updateSetting('scanResolution', parseInt(this.value, 10))">
+     <option value="300">300 DPI · Recommended default</option>
+     <option value="600">600 DPI · High detail (if supported)</option>
+    </select>
+    <label for="color-mode">Color mode</label>
+    <select class="field" id="color-mode" onchange="updateSetting('colorMode', this.value)">
+     <option value="grayscale">Grayscale · Recommended default</option>
+     <option value="color">Color (if supported)</option>
+    </select>
+    <div class="divider"></div>
+    <label class="switch-row"><span class="switch-text"><b>Repeated full-bed scanning</b><small>Keep scanning passes and stop after the first confirmed empty bed. Turn off for a single pass per click.</small></span><input id="set-repeated" type="checkbox" onchange="updateSetting('repeatedScanning', this.checked)"><span class="switch" aria-hidden="true"></span></label>
+    <label class="switch-row"><span class="switch-text"><b>Stop after one empty scan</b><small>Default empty-bed threshold. Manual Stop stays available.</small></span><input id="set-stop-empty" type="checkbox" onchange="updateSetting('stopAfterEmpty', this.checked)"><span class="switch" aria-hidden="true"></span></label>
+    <label class="switch-row"><span class="switch-text"><b>Flag ambiguous detections</b><small>Mark low-confidence, edge or odd-aspect crops with “Check crop”.</small></span><input id="set-flag-ambiguous" type="checkbox" onchange="updateSetting('flagAmbiguous', this.checked)"><span class="switch" aria-hidden="true"></span></label>
+   </div>
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-crop-simple" aria-hidden="true"></i> Card detection &amp; correction</h3></div>
+    <div class="info-row" style="margin-top:0"><div class="state-icon"><i class="fa-solid fa-crop-simple" aria-hidden="true"></i></div><div><b>Crop &amp; normalise to ID-1</b><span>Always on. Detected cards are perspective-corrected to 1011 × 638 px at 300 DPI (ID-1 aspect, never stretched).</span></div></div>
+    <div class="info-row"><div class="state-icon"><i class="fa-solid fa-rotate" aria-hidden="true"></i></div><div><b>Orientation</b><span>Crops are normalised to landscape. A 180° upside-down card cannot be detected reliably without OCR, so use the rotate buttons on the Scan page to correct it.</span></div></div>
+    <label class="switch-row"><span class="switch-text"><b>Suggest pairs by bed position</b><small>Approximate positions only — no OCR, name or face matching. Suggestions are never locked automatically.</small></span><input id="set-suggest-pairs" type="checkbox" onchange="updateSetting('suggestPairs', this.checked)"><span class="switch" aria-hidden="true"></span></label>
+    <p class="note">Original full-bed scans are preserved separately from processed card crops (scans/ vs cards/ and thumbs/).</p>
+   </div>
+  </div>
+  <div class="settings-col">
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-print" aria-hidden="true"></i> Print defaults</h3></div>
+    <label for="default-paper">Paper size</label>
+    <select class="field" id="default-paper"><option>A4 · 210 × 297 mm (portrait)</option></select>
+    <label for="default-layout">Default pairs per sheet</label>
+    <select class="field" id="default-layout" onchange="applyLayout(this.value, { toast: true })">
+     <option value="10" selected>10 pairs · 2 × 5 (default)</option>
+     <option value="8">8 pairs · 2 × 4</option>
+     <option value="6">6 pairs · 2 × 3</option>
+     <option value="4">4 pairs · 2 × 2</option>
+     <option value="2">2 pairs · 2 × 1</option>
+    </select>
+    <label for="duplex-mode">Duplex flip guidance</label>
+    <select class="field" id="duplex-mode"><option>Flip on long edge · mirrored back positions</option></select>
+    <div class="divider"></div>
+    <label class="switch-row"><span class="switch-text"><b>Cut guides in gaps only</b><small>Dotted guides between cards. Never a border around each card. Used by the preview and the PDF.</small></span><input id="set-cut-guides" type="checkbox" onchange="updateSetting('cutGuides', this.checked)"><span class="switch" aria-hidden="true"></span></label>
+   </div>
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> Appearance</h3></div>
+    <label>Interface theme</label>
+    <div class="theme-seg" role="group" aria-label="Interface theme">
+     <button type="button" id="theme-system-btn" aria-pressed="true" onclick="setTheme('system')"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> System</button>
+     <button type="button" id="theme-light-btn" aria-pressed="false" onclick="setTheme('light')"><i class="fa-solid fa-sun" aria-hidden="true"></i> Light</button>
+     <button type="button" id="theme-dark-btn" aria-pressed="false" onclick="setTheme('dark')"><i class="fa-solid fa-moon" aria-hidden="true"></i> Dark</button>
+    </div>
+    <p class="note">System follows your Windows light/dark setting automatically. <span id="theme-resolved-note"></span></p>
+   </div>
+   <div class="card">
+    <div class="section-title"><h3><i class="fa-solid fa-database" aria-hidden="true"></i> Storage</h3></div>
+    <div class="info-row green" style="margin-top:0"><div class="state-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></div><div><b>Local only</b><span>Scans, pairings and job data stay on this PC. Nothing is uploaded — the app works fully offline.</span></div></div>
+    <label style="margin-top:12px">Data folder</label>
+    <div class="field readonly-mono" id="data-root">—</div>
+    <div class="row-actions" style="margin-top:10px">
+     <button class="btn outline sm" type="button" onclick="revealDataFolder()"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Open data folder</button>
+     <button class="btn outline sm" type="button" onclick="clearSavedJobs()"><i class="fa-solid fa-trash" aria-hidden="true"></i> Clear saved jobs</button>
+    </div>
+    <p class="note">Jobs live in a local SQLite database (database/jobs.sqlite) plus per-job folders with scans/, cards/, thumbs/ and exports/.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+</div>
+</main>
+</div>
+<!-- ================= OVERLAYS ================= -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="modal wide" id="help-dialog" aria-labelledby="help-title">
+ <div class="modal-head">
+  <div><h3 id="help-title">How Scanify works</h3><p>The five-step scanning and print workflow.</p></div>
+  <button class="iconbtn sm" type="button" onclick="closeHelp()" aria-label="Close help"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+ </div>
+ <div class="modal-body">
+  <ul class="help-steps">
+   <li><span class="hs-num">1</span><div><b>Scan fronts</b><span>Set the expected card count, place one or more cards face-up on the glass and scan. Every card is detected, cropped and normalised; repeated passes stop after the first confirmed empty bed.</span></div></li>
+   <li><span class="hs-num">2</span><div><b>Flip in place &amp; scan backs</b><span>Keep the same order, spacing and rough grid positions. Scan again — the backs are matched to fronts by approximate bed position as a suggestion only.</span></div></li>
+   <li><span class="hs-num">3</span><div><b>Review &amp; pair</b><span>Position-based suggestions are only a starting point. Drag a back onto any front (or use the pair list), approve and lock each pair, then approve all.</span></div></li>
+   <li><span class="hs-num">4</span><div><b>Set copy quantities</b><span>Each approved pair gets its own whole-number quantity, default 1. A quantity of 0 excludes the card after confirmation.</span></div></li>
+   <li><span class="hs-num">5</span><div><b>Layout &amp; export</b><span>Choose 10, 8, 6, 4 or 2 pairs per A4 sheet. Front and back placements stay aligned, cut guides sit in the gaps, and the batch exports as a print-ready PDF.</span></div></li>
+  </ul>
+  <div class="info-row" style="margin-top:12px"><div class="state-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></div><div><b>Real desktop app — no cloud, no OCR</b><span>Scanning uses the Windows WIA driver, PDFs are written directly to disk and nothing is auto-printed. “Load example” uses clearly labelled fictional cards. Pairing is by bed position only — no OCR, name or face matching.</span></div></div>
+ </div>
+ <div class="modal-foot"><button class="btn" type="button" onclick="closeHelp()">Got it</button></div>
+</dialog>
+<dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title">
+ <div class="modal-head">
+  <div><h3 id="confirm-title">Confirm</h3><p id="confirm-message"></p></div>
+ </div>
+ <div class="modal-foot" style="padding-top:16px">
+  <button class="btn outline" type="button" id="confirm-cancel">Cancel</button>
+  <button class="btn danger" type="button" id="confirm-ok">Confirm</button>
+ </div>
+</dialog>
+<script src="assets/js/bridge.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/pair.js"></script>
+<script src="assets/js/output.js"></script>
+<script src="assets/js/library.js"></script>
+</body>
+</html>
