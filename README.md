@@ -18,12 +18,12 @@ local PC with no network connection.
 
 ## Run the standalone exe
 
-The main project folder contains **`Scanify.exe`** — a portable, self-contained single file for
-64-bit Windows (about 91 MB). It bundles the .NET runtime, OpenCV native libraries, SQLite, PDFsharp,
-the WebView2 loader, the app icon and the web UI. **No installer and no separate .NET installation are
-needed.**
+Download **`Scanify.exe`** from the [latest GitHub release](https://github.com/mohammedyassine746/Scanify/releases/latest) — a
+portable, self-contained single file for 64-bit Windows (about 91 MB). It bundles the .NET runtime,
+OpenCV native libraries, SQLite, PDFsharp, the WebView2 loader, the app icon and the web UI.
+**No installer and no separate .NET installation are needed.**
 
-1. Double-click `Scanify.exe` in this folder (or copy that one file anywhere and run it).
+1. Download `Scanify.exe` from the Releases page and double-click it (or copy that one file anywhere and run it).
 2. On the first launch the .NET single-file host extracts the bundled components into a temporary
    folder, so the first start can take several seconds longer than later launches. The folder you run
    it from is not written to; saved jobs, settings and logs go to `%LOCALAPPDATA%\Scanify`.
@@ -152,7 +152,7 @@ Privacy details: [docs/data-storage.md](docs/data-storage.md).
 
 ```text
 project/
-├── Scanify.exe                  # portable standalone single file (built artifact, ignored by git/ZIP)
+├── Scanify.exe                  # portable standalone single file (built artifact, ignored by git; published in Releases)
 ├── IdCardScanner.sln
 ├── Directory.Build.props
 ├── README.md
@@ -213,9 +213,9 @@ static constructor.
   you to provide the complete corresponding source code of the application under the AGPL and preserve
   licence notices. Review the obligations (or obtain a commercial PDFsharp licence from empira) before
   distributing binaries.
-- The `Scanify.exe` in the project root is a locally built standalone bundle of this source (including
-  PDFsharp under AGPL-3.0-only). The source-only ZIP under `dist\` intentionally contains source only
-  and no binaries.
+- The `Scanify.exe` in the project root (and the copy attached to each GitHub Release) is a standalone
+  bundle of this source (including PDFsharp under AGPL-3.0-only); the corresponding source is this
+  repository. The source-only ZIP under `dist\` intentionally contains source only and no binaries.
 
 ---
 
